@@ -24,7 +24,7 @@ public class Drive extends OpMode {
     }
 
     @Override
-     public void start()
+    public void start()
     {
         follower.update();
     }
@@ -56,7 +56,7 @@ public class Drive extends OpMode {
 
             if (ToggleOut)
                 outtake.runOuttake(GlobalVars.outtake.SHOOT);
-             else
+            else
                 outtake.runOuttake(GlobalVars.outtake.STOP);
 
         }
