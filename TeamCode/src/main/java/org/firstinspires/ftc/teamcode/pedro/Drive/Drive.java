@@ -14,6 +14,7 @@ public class Drive extends OpMode {
     Follower follower;
     Intake intake;
     public Outtake outtake;
+    boolean ToggleOut = false, lastB = false;
 
     @Override
     public void init() {
@@ -40,17 +41,13 @@ public class Drive extends OpMode {
         gamepad();
     }
 
-
-    boolean ToggleOut = false;
-    boolean lastB = false;
-
     public void gamepad()
     {
 
         // --- TOGGLE PENTRU OUTTAKE (Butonul B) ---
         if (gamepad1.b && !lastB)
         {
-            ToggleOut = !ToggleOut; // Schimbă starea
+            ToggleOut = !ToggleOut;
 
             if (ToggleOut)
                 outtake.runOuttake(GlobalVars.outtake.SHOOT);
@@ -59,9 +56,10 @@ public class Drive extends OpMode {
 
         }
 
-        if (gamepad1.cross) intake.actIntake(GlobalVars.intake.COLLECT);
-        else intake.actIntake(GlobalVars.intake.STOP);
-
+        if (gamepad1.cross) 
+            intake.actIntake(GlobalVars.intake.COLLECT);
+        else 
+            intake.actIntake(GlobalVars.intake.STOP);
 
         // Salvăm starea anterioară a butoanelor (FOARTE IMPORTANT pentru toggle)
         lastB = gamepad1.b;
