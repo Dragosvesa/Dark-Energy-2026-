@@ -4,16 +4,20 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 public class Intake {
    public  DcMotorEx intake1;
    public  DcMotor transfer;
+   Servo servo;
 
     public Intake(HardwareMap hardwareMap)
     {
 //        transfer = hardwareMap.get(DcMotor.class , "transfer");
+//        servo=hardwareMap.get(Servo.class , "servoin");
         intake1 =  hardwareMap.get(DcMotorEx.class , "in");
         intake1.setDirection(DcMotorSimple.Direction.REVERSE);
+
     }
 
 
@@ -47,6 +51,23 @@ public class Intake {
                 transfer.setPower(-1);
         }
     }
+
+
+    double pozitieNectar=0;
+    double pozitiePolen=0;
+    public void actServo(GlobalVars.servo c)
+    {
+        switch (c)
+        {
+            case POLEN:
+                servo.setPosition(pozitiePolen);
+                break;
+            case NECTAR:
+                servo.setPosition(pozitieNectar);
+                break;
+        }
+    }
+
 
 
 

@@ -15,12 +15,13 @@ public class Drive extends OpMode {
     Intake intake;
     public Outtake outtake;
     boolean ToggleOut = false, lastB = false;
+    boolean ToggleServo = false, lastServo=false;
 
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
-        intake = new Intake(hardwareMap);
-        outtake = new Outtake(hardwareMap);
+//        intake = new Intake(hardwareMap);
+//        outtake = new Outtake(hardwareMap);
 
     }
 
@@ -38,6 +39,7 @@ public class Drive extends OpMode {
                 gamepad1.right_stick_x
         );
         follower.update();
+
         gamepad();
     }
 
@@ -63,5 +65,19 @@ public class Drive extends OpMode {
 
         // Salvăm starea anterioară a butoanelor (FOARTE IMPORTANT pentru toggle)
         lastB = gamepad1.b;
+
+        if (gamepad1.triangle && !lastServo)
+        {
+            ToggleServo = !ToggleServo;
+
+            if( ToggleServo)
+                intake.actServo(GlobalVars.servo.NECTAR);
+            else
+                intake.actServo(GlobalVars.servo.POLEN);
+        }
+
+        lastServo = gamepad1.triangle;
+
+
     }
 }
