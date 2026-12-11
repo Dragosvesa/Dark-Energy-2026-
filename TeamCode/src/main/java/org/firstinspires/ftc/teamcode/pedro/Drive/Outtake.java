@@ -11,9 +11,8 @@ public class Outtake {
 
     public Outtake(HardwareMap hardwareMap)
     {
-
-        outtake=hardwareMap.get(DcMotorEx.class, "out");
-        outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        outtake=hardwareMap.get(DcMotorEx.class, "out");
+//        outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     public void runOuttake(GlobalVars.outtake c){

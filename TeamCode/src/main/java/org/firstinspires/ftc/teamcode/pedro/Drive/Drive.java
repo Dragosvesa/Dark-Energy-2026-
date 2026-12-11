@@ -19,7 +19,7 @@ public class Drive extends OpMode {
 
     @Override
     public void init() {
-        follower = Constants.create(hardwareMap);
+//        follower = Constants.create(hardwareMap);
 //        intake = new Intake(hardwareMap);
 //        outtake = new Outtake(hardwareMap);
 
@@ -28,19 +28,20 @@ public class Drive extends OpMode {
     @Override
     public void start()
     {
-        follower.update();
+//        follower.update();
     }
 
     @Override
     public void loop() {
-        follower.manual(
-                -gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x
-        );
-        follower.update();
-
-        gamepad();
+//        follower.manual(
+//                -gamepad1.left_stick_y,
+//                gamepad1.left_stick_x,
+//                gamepad1.right_stick_x
+//        );
+//        follower.update();
+        telemetry.addData("servo" , intake.servo.getPosition());
+        telemetry.addData("e ok?" , ToggleOut);
+        test();
     }
 
     public void gamepad()
@@ -66,18 +67,20 @@ public class Drive extends OpMode {
         // Salvăm starea anterioară a butoanelor (FOARTE IMPORTANT pentru toggle)
         lastB = gamepad1.b;
 
-        if (gamepad1.triangle && !lastServo)
+    }
+
+
+    public void test()
+    {
+        if(gamepad1.b)
         {
-            ToggleServo = !ToggleServo;
-
-            if( ToggleServo)
-                intake.actServo(GlobalVars.servo.NECTAR);
-            else
-                intake.actServo(GlobalVars.servo.POLEN);
+            intake.pozitieBlocat++;
+            intake.servo.setPosition(intake.pozitieBlocat);
+            ToggleOut=true;
         }
-
-        lastServo = gamepad1.triangle;
-
-
+        else
+        {
+            ToggleOut=false;
+        }
     }
 }

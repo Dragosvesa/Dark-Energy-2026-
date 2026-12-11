@@ -10,13 +10,15 @@ public class Intake {
    public  DcMotorEx intake1;
    public  DcMotor transfer;
    Servo servo;
+    double pozitieBlocat=0;
+    double pozitieDeblocat=0;
 
     public Intake(HardwareMap hardwareMap)
     {
 //        transfer = hardwareMap.get(DcMotor.class , "transfer");
-//        servo=hardwareMap.get(Servo.class , "servoin");
-        intake1 =  hardwareMap.get(DcMotorEx.class , "in");
-        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
+        servo=hardwareMap.get(Servo.class , "servoin");
+//        intake1 =  hardwareMap.get(DcMotorEx.class , "in");
+//        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
 
     }
 
@@ -27,12 +29,14 @@ public class Intake {
         {
             case COLLECT:
                 intake1.setPower(1);
+                servo.setPosition(pozitieDeblocat);
                 break;
             case REVERSE:
                 intake1.setPower(-1);
                 break;
             case STOP:
                 intake1.setPower(0);
+                servo.setPosition(pozitieBlocat);
                 break;
         }
     }
@@ -53,20 +57,8 @@ public class Intake {
     }
 
 
-    double pozitieNectar=0;
-    double pozitiePolen=0;
-    public void actServo(GlobalVars.servo c)
-    {
-        switch (c)
-        {
-            case POLEN:
-                servo.setPosition(pozitiePolen);
-                break;
-            case NECTAR:
-                servo.setPosition(pozitieNectar);
-                break;
-        }
-    }
+
+
 
 
 
