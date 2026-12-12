@@ -8,40 +8,38 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class Intake {
    
-   public  DcMotorEx intake1;
+   public  DcMotorEx intake;
    public  DcMotor transfer;
-//   public Servo servo;
+   public Servo servo;
    
-   public double pozitieBlocat=0.9367;
-   public double pozitieDeblocat=0.0961;
+   public double pozitieBlocat=0.4178;
+   public double pozitieDeblocat=0.7167;
 
     public Intake(HardwareMap hardwareMap)
     {
         transfer = hardwareMap.get(DcMotor.class , "transfer");
-//        servo=hardwareMap.get(Servo.class , "servo");
-        intake1 =  hardwareMap.get(DcMotorEx.class , "in");
-        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
+        servo=hardwareMap.get(Servo.class , "servo");
+        intake =  hardwareMap.get(DcMotorEx.class , "in");
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
-//        servo.setPosition(pozitieDeblocat);
-
+        servo.setPosition(pozitieDeblocat);
     }
-
 
     public void actIntake(GlobalVars.intake c)
     {
         switch (c)
         {
             case COLLECT:
-//                servo.setPosition(pozitieDeblocat);
-                intake1.setPower(1);
+                servo.setPosition(pozitieDeblocat);
+                intake.setPower(1);
                 break;
             case REVERSE:
-//                servo.setPosition(pozitieDeblocat);
-                intake1.setPower(-1);
+                servo.setPosition(pozitieDeblocat);
+                intake.setPower(-1);
                 break;
             case STOP:
-//                servo.setPosition(pozitieBlocat);
-                intake1.setPower(0);
+                servo.setPosition(pozitieBlocat);
+                intake.setPower(0);
                 break;
         }
     }
