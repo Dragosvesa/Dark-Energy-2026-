@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Drive v2" , group = "TeleOp")
+@TeleOp(name = "Drive vf" , group = "TeleOp")
 public class Drive extends OpMode {
 
 
@@ -24,8 +24,6 @@ public class Drive extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         outtake = new Outtake(hardwareMap);
-
-
     }
 
     @Override
