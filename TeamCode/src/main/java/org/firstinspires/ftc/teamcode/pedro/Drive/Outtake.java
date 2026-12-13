@@ -26,4 +26,9 @@ public class Outtake {
                 break;
         }
     }
+    public boolean isAtVelocity()
+    {
+        return outtake.getVelocity() >= target * 0.90;
+    }
+
 }
