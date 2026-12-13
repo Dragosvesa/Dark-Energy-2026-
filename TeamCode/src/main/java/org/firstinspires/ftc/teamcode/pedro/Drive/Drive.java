@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Drive vf" , group = "TeleOp")
+@TeleOp(name = "Drive final" , group = "TeleOp")
 public class Drive extends OpMode {
 
 
@@ -51,7 +51,7 @@ public class Drive extends OpMode {
             ToggleOut = !ToggleOut;
 
             if (ToggleOut) actSystems(GlobalVars.systems.OUTTAKE , GlobalVars.action.START);
-            else actSystems(GlobalVars.systems.OUTTAKE , GlobalVars.action.STOP);
+            else {actSystems(GlobalVars.systems.TRANSFER , GlobalVars.action.STOP);actSystems(GlobalVars.systems.OUTTAKE, GlobalVars.action.STOP);}
         }
         if(outtake.isAtVelocity()) actSystems(GlobalVars.systems.TRANSFER , GlobalVars.action.START);
         lastB = gamepad1.b;
