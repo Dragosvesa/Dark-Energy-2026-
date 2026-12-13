@@ -30,15 +30,12 @@ public class Intake {
         switch (c)
         {
             case COLLECT:
-                servo.setPosition(pozitieDeblocat);
                 intake.setPower(1);
                 break;
             case REVERSE:
-                servo.setPosition(pozitieDeblocat);
                 intake.setPower(-1);
                 break;
             case STOP:
-                servo.setPosition(pozitieBlocat);
                 intake.setPower(0);
                 break;
         }
@@ -59,11 +56,18 @@ public class Intake {
         }
     }
 
-
-
-
-
-
+    public void actServo(GlobalVars.servo c)
+    {
+        switch (c)
+        {
+            case BLOCK:
+                servo.setPosition(pozitieBlocat);
+                break;
+            case UNBLOCK:
+                servo.setPosition(pozitieDeblocat);
+                break;
+        }
+    }
 
 
 }
