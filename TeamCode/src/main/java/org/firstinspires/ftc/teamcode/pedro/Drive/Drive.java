@@ -1,18 +1,22 @@
 package org.firstinspires.ftc.teamcode.pedro.Drive;
-import static java.lang.Math.abs;
+
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Drive final" , group = "TeleOp")
+@TeleOp(name = "Drive finaaaal" , group = "TeleOp")
 public class Drive extends OpMode {
 
 
     public Follower follower;
     public Intake intake;
     public Outtake outtake;
-    boolean ToggleOut = false, lastB = false;
+    boolean ToggleOut = false, lastB = false, lastRT = false;
+
+    ElapsedTime timer = new ElapsedTime();
 
     @Override
     public void init() {
@@ -22,9 +26,8 @@ public class Drive extends OpMode {
     }
 
     @Override
-    public void start()
-    {
-      follower.update();
+    public void start() {
+        follower.update();
     }
 
     @Override
@@ -36,51 +39,53 @@ public class Drive extends OpMode {
         );
         follower.update();
         gamepad();
-        telemetry.addData("velocitate: " , outtake.outtake.getVelocity());
-        telemetry.addData("target: " , outtake.target);
+        telemetry.addData("velocitate: ", outtake.outtake.getVelocity());
+        telemetry.addData("target: ", outtake.target);
+        telemetry.addData("servo: ", intake.servo.getPosition());
     }
 
-    public void gamepad()
-    {
+    public void gamepad() {
 
-        if (gamepad1.right_trigger>0) intake.actIntake(GlobalVars.intake.COLLECT);
-        else intake.actIntake(GlobalVars.intake.STOP);
-        
-        if (gamepad1.b && !lastB)
+        if (gamepad1.right_trigger > 0)
+        {
+            if (!lastRT)
+                timer.reset();
+
+            intake.actServo(GlobalVars.servo.UNBLOCK);
+
+            if (timer.milliseconds() >= 200)
+               intake.actIntake(GlobalVars.intake.COLLECT);
+        }
+        else
+        {
+            if(lastRT)
+                timer.reset();
+
+            intake.actIntake(GlobalVars.intake.STOP);
+
+            if(timer.milliseconds()>=200)
+                intake.actServo(GlobalVars.servo.BLOCK);
+        }
+
+
+        if(gamepad1.b &&!lastB)
         {
             ToggleOut = !ToggleOut;
 
-            if (ToggleOut) actSystems(GlobalVars.systems.OUTTAKE , GlobalVars.action.START);
-            else {actSystems(GlobalVars.systems.TRANSFER , GlobalVars.action.STOP);actSystems(GlobalVars.systems.OUTTAKE, GlobalVars.action.STOP);}
+             if (ToggleOut)
+                 outtake.runOuttake(GlobalVars.outtake.SHOOT);
+            else
+             {
+                outtake.runOuttake(GlobalVars.outtake.STOP);
+                intake.actTransfer(GlobalVars.transfer.STOP);
+             }
         }
-        if(outtake.isAtVelocity()) actSystems(GlobalVars.systems.TRANSFER , GlobalVars.action.START);
-        lastB = gamepad1.b;
-        
-        if(gamepad1.left_trigger>0)
-            outtake.target+=1;
+        if(ToggleOut &&outtake.isAtVelocity())
+            intake.actTransfer(GlobalVars.transfer.START);
 
+        lastB =gamepad1.b;
+        lastRT =gamepad1.right_trigger>0;
     }
-    
-    public void actSystems(GlobalVars.systems s , GlobalVars.action a)
-    {
-        switch (s)
-        {
-            case INTAKE:
-                if(a==GlobalVars.action.START) intake.actIntake(GlobalVars.intake.COLLECT);
-                else  intake.actIntake(GlobalVars.intake.STOP);
-                break;
-                
-            case TRANSFER:
-                if(a==GlobalVars.action.START) intake.actTransfer(GlobalVars.transfer.START);
-                else  intake.actTransfer(GlobalVars.transfer.STOP);
-                break;
-                
-            case OUTTAKE:
-                if(a==GlobalVars.action.START) outtake.runOuttake(GlobalVars.outtake.SHOOT);
-                else {intake.actTransfer(GlobalVars.transfer.STOP);
-                    outtake.runOuttake(GlobalVars.outtake.STOP);}
-                break;
-        }
-    }
-    
+
+
 }
