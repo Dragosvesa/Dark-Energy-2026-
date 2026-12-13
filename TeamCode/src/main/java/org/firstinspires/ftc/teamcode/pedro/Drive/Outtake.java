@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Outtake {
     public DcMotorEx outtake;
-    public int target=160;
+    public int target=1950;
 
     public Outtake(HardwareMap hardwareMap)
     {
@@ -28,7 +28,7 @@ public class Outtake {
     }
     public boolean isAtVelocity()
     {
-        return outtake.getVelocity() >= target * 0.90;
+        return outtake.getVelocity() >= target * 0.99;
     }
 
 }
