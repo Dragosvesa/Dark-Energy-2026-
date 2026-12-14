@@ -18,11 +18,11 @@ public class Intake {
     public Intake(HardwareMap hardwareMap)
     {
         transfer = hardwareMap.get(DcMotor.class , "transfer");
-        servo=hardwareMap.get(Servo.class , "servo");
+//        servo=hardwareMap.get(Servo.class , "servo");
         intake =  hardwareMap.get(DcMotorEx.class , "in");
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
-        servo.setPosition(pozitieDeblocat);
+//        servo.setPosition(pozitieDeblocat);
     }
 
     public void actIntake(GlobalVars.intake c)
