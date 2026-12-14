@@ -14,7 +14,7 @@ public class Drive extends OpMode {
     public Follower follower;
     public Intake intake;
     public Outtake outtake;
-    boolean ToggleOut = false, lastB = false, lastRT = false;
+    boolean ToggleOut = false, lastB = false;
 
     ElapsedTime timer = new ElapsedTime();
 
@@ -41,51 +41,34 @@ public class Drive extends OpMode {
         gamepad();
         telemetry.addData("velocitate: ", outtake.outtake.getVelocity());
         telemetry.addData("target: ", outtake.target);
-        telemetry.addData("servo: ", intake.servo.getPosition());
     }
 
     public void gamepad() {
 
         if (gamepad1.right_trigger > 0)
-        {
-            if (!lastRT)
-                timer.reset();
-
-            intake.actServo(GlobalVars.servo.UNBLOCK);
-
-            if (timer.milliseconds() >= 200)
-               intake.actIntake(GlobalVars.intake.COLLECT);
-        }
+            intake.actIntake(GlobalVars.intake.COLLECT);
         else
-        {
-            if(lastRT)
-                timer.reset();
-
-            intake.actIntake(GlobalVars.intake.STOP);
-
-            if(timer.milliseconds()>=200)
-                intake.actServo(GlobalVars.servo.BLOCK);
-        }
-
-
+           intake.actIntake(GlobalVars.intake.STOP);
+        
         if(gamepad1.b &&!lastB)
         {
             ToggleOut = !ToggleOut;
 
              if (ToggleOut)
+             {
                  outtake.runOuttake(GlobalVars.outtake.SHOOT);
+                 timer.reset();
+             }
             else
              {
                 outtake.runOuttake(GlobalVars.outtake.STOP);
                 intake.actTransfer(GlobalVars.transfer.STOP);
              }
         }
-        if(ToggleOut &&outtake.isAtVelocity())
+        if(ToggleOut &&outtake.isAtVelocity() && timer.milliseconds()==200)
             intake.actTransfer(GlobalVars.transfer.START);
 
         lastB =gamepad1.b;
-        lastRT =gamepad1.right_trigger>0;
     }
-
-
+    
 }
