@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.pedro.Drive;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -49,7 +50,7 @@ public class Drive extends OpMode {
             intake.actIntake(GlobalVars.intake.COLLECT);
         else
            intake.actIntake(GlobalVars.intake.STOP);
-        
+
         if(gamepad1.b &&!lastB)
         {
             ToggleOut = !ToggleOut;
@@ -65,10 +66,10 @@ public class Drive extends OpMode {
                 intake.actTransfer(GlobalVars.transfer.STOP);
              }
         }
-        if(ToggleOut &&outtake.isAtVelocity() && timer.milliseconds()==200)
+        if(ToggleOut &&outtake.isAtVelocity())
             intake.actTransfer(GlobalVars.transfer.START);
 
         lastB =gamepad1.b;
     }
-    
+
 }
