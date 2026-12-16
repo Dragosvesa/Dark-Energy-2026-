@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Outtake {
     public DcMotorEx outtake;
-    public int target=1950;
+    public int target=1692;
 
     public Outtake(HardwareMap hardwareMap)
     {
