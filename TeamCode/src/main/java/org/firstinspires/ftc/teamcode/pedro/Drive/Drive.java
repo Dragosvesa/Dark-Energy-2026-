@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Drive finaaaal" , group = "TeleOp")
+@TeleOp(name = "Drive nojag" , group = "TeleOp")
 public class Drive extends OpMode {
 
 
@@ -32,7 +32,8 @@ public class Drive extends OpMode {
     }
 
     @Override
-    public void loop() {
+    public void loop()
+    {
         follower.manual(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
@@ -40,8 +41,7 @@ public class Drive extends OpMode {
         );
         follower.update();
         gamepad();
-        telemetry.addData("velocitate: ", outtake.outtake.getVelocity());
-        telemetry.addData("target: ", outtake.target);
+
     }
 
     public void gamepad() {
@@ -58,7 +58,6 @@ public class Drive extends OpMode {
              if (ToggleOut)
              {
                  outtake.runOuttake(GlobalVars.outtake.SHOOT);
-                 timer.reset();
              }
             else
              {
@@ -66,7 +65,10 @@ public class Drive extends OpMode {
                 intake.actTransfer(GlobalVars.transfer.STOP);
              }
         }
-        if(ToggleOut &&outtake.isAtVelocity())
+        if(outtake.isAtVelocity())
+            timer.reset();
+
+        if(ToggleOut && timer.milliseconds()>=200)
             intake.actTransfer(GlobalVars.transfer.START);
 
         lastB =gamepad1.b;
