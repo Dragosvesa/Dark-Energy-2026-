@@ -21,6 +21,7 @@ public class Intake {
 //        servo=hardwareMap.get(Servo.class , "servo");
         intake =  hardwareMap.get(DcMotorEx.class , "in");
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 //        servo.setPosition(pozitieDeblocat);
     }
 

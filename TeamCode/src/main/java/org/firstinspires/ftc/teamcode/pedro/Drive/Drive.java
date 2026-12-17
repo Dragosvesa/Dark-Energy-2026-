@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.pedro.Drive;
 
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Drive nojag:)" , group = "TeleOp")
+@TeleOp(name = "Drive" , group = "TeleOp")
 public class Drive extends OpMode {
 
 
@@ -17,10 +17,11 @@ public class Drive extends OpMode {
     public Outtake outtake;
     boolean ToggleOut = false, lastB = false;
 
-    ElapsedTime timer = new ElapsedTime();
+    private TelemetryManager panels;
 
     @Override
     public void init() {
+        panels = PanelsTelemetry.INSTANCE.getTelemetry();
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         outtake = new Outtake(hardwareMap);
@@ -42,7 +43,14 @@ public class Drive extends OpMode {
         );
         follower.update();
         gamepad();
+        outtake.update();
 
+        // Apar si in Panels (Telemetry + Graph) si pe Driver Station
+        panels.addData("vel", outtake.getVelocity());
+        panels.addData("target", outtake.getTargetVelocity());
+        panels.addData("power", outtake.getPower());
+        panels.addData("battery", outtake.getVoltage());
+        panels.update(telemetry);
     }
 
     public void gamepad() {
@@ -58,21 +66,15 @@ public class Drive extends OpMode {
         {
             ToggleOut = !ToggleOut;
 
-             if (ToggleOut)
-             {
-                 outtake.runOuttake(GlobalVars.outtake.SHOOT);
-             }
-            else
-             {
+            if (!ToggleOut)
+            {
                 outtake.runOuttake(GlobalVars.outtake.STOP);
                 intake.actTransfer(GlobalVars.transfer.STOP);
-             }
+            }
         }
-        if(outtake.isAtVelocity())
-            timer.reset();
 
-        if(ToggleOut && timer.milliseconds()>=1000)
-            intake.actTransfer(GlobalVars.transfer.START);
+        if(ToggleOut)
+            outtake.shoot(intake);
 
         lastB =gamepad1.b;
     }
