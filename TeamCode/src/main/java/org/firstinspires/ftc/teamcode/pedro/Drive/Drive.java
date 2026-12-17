@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Drive nojag" , group = "TeleOp")
+@TeleOp(name = "Drive final" , group = "TeleOp")
 public class Drive extends OpMode {
 
 
