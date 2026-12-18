@@ -5,6 +5,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.util.Locale;
 
@@ -38,8 +39,15 @@ public class OuttakeTuner extends OpMode {
     private boolean running = false;
     private double minVelocity = 0;
 
-    private static final String[] NAMES = {"target", "feedVelocity", "kP", "kS", "kV", "kI", "kD"};
-    private final double[] steps = {20, 20, 0.0005, 0.01, 0.00001, 0.0001, 0.0001};
+    // Timp de revenire: de cand viteza scade sub feedVelocity (mingea loveste roata) pana revine peste
+    private final ElapsedTime dropTimer = new ElapsedTime();
+    private boolean wasReady = false;
+    private boolean dropped = false;
+    private double recoveryTime = 0;
+
+    private static final String[] NAMES = {"target", "feedVelocity", "boostThreshold", "kP", "kS", "kV", "kI", "kD"};
+    private static final int INT_COUNT = 3; // primele 3 sunt numere intregi
+    private final double[] steps = {20, 20, 10, 0.0005, 0.01, 0.00001, 0.0001, 0.0001};
     private int selected = 0;
 
     @Override
@@ -67,7 +75,7 @@ public class OuttakeTuner extends OpMode {
         if (pressed(current.left_bumper, previous.left_bumper))
         {
             steps[selected] /= 10;
-            if (selected < 2) // target si feedVelocity sunt numere intregi
+            if (selected < INT_COUNT)
                 steps[selected] = Math.max(1, steps[selected]);
         }
 
@@ -83,22 +91,23 @@ public class OuttakeTuner extends OpMode {
 
         boolean shooting = running && current.a;
 
-        if (shooting)
-        {
-            outtake.shoot(intake); // transferul merge doar cand outtake-ul e la viteza
-        }
-        else
-        {
-            outtake.setTargetVelocity(running ? Outtake.target : 0);
-            intake.actTransfer(GlobalVars.transfer.STOP);
-        }
-
+        // Triggerele inainte de shoot(), ca shoot() sa poata porni intake-ul odata cu transferul
         if (current.right_trigger > 0)
             intake.actIntake(GlobalVars.intake.COLLECT);
         else if (current.left_trigger > 0)
             intake.actIntake(GlobalVars.intake.REVERSE);
         else
             intake.actIntake(GlobalVars.intake.STOP);
+
+        if (shooting)
+        {
+            outtake.shoot(intake); // transferul + intake-ul merg doar cand outtake-ul e la viteza
+        }
+        else
+        {
+            outtake.setTargetVelocity(running ? Outtake.target : 0);
+            intake.actTransfer(GlobalVars.transfer.STOP);
+        }
 
         outtake.update();
 
@@ -110,6 +119,25 @@ public class OuttakeTuner extends OpMode {
             minVelocity = Math.min(minVelocity, outtake.getVelocity());
         }
 
+        // Cat dureaza pana isi revine roata dupa o minge (cu cat mai mic, cu atat mai bine)
+        if (!running)
+        {
+            wasReady = false;
+            dropped = false;
+        }
+        else if (outtake.getVelocity() >= Outtake.feedVelocity)
+        {
+            if (dropped)
+                recoveryTime = dropTimer.seconds();
+            dropped = false;
+            wasReady = true;
+        }
+        else if (wasReady && !dropped)
+        {
+            dropped = true;
+            dropTimer.reset();
+        }
+
         // Apar si in Panels (Telemetry + Graph) si pe Driver Station
         panels.addData("outtake", running ? "PORNIT" : "oprit");
         panels.addData("vel", outtake.getVelocity());
@@ -117,7 +145,9 @@ public class OuttakeTuner extends OpMode {
         panels.addData("diferenta", outtake.getTargetVelocity() - outtake.getVelocity());
         panels.addData("power", outtake.getPower());
         panels.addData("battery", outtake.getVoltage());
+        panels.addData("boost", outtake.isBoosting() ? "DA" : "nu");
         panels.addData("vel minima la ultima tragere", minVelocity);
+        panels.addData("timp revenire (ms)", Math.round(recoveryTime * 1000));
         panels.addLine("");
         for (int i = 0; i < NAMES.length; i++)
             panels.addLine((i == selected ? ">> " : "    ") + NAMES[i] + " = " + format(i, get(i)));
@@ -133,10 +163,11 @@ public class OuttakeTuner extends OpMode {
         switch (i) {
             case 0: return Outtake.target;
             case 1: return Outtake.feedVelocity;
-            case 2: return Outtake.kP;
-            case 3: return Outtake.kS;
-            case 4: return Outtake.kV;
-            case 5: return Outtake.kI;
+            case 2: return Outtake.boostThreshold;
+            case 3: return Outtake.kP;
+            case 4: return Outtake.kS;
+            case 5: return Outtake.kV;
+            case 6: return Outtake.kI;
             default: return Outtake.kD;
         }
     }
@@ -146,16 +177,17 @@ public class OuttakeTuner extends OpMode {
         switch (i) {
             case 0: Outtake.target = (int) Math.round(value); break;
             case 1: Outtake.feedVelocity = (int) Math.round(value); break;
-            case 2: Outtake.kP = value; break;
-            case 3: Outtake.kS = value; break;
-            case 4: Outtake.kV = value; break;
-            case 5: Outtake.kI = value; break;
+            case 2: Outtake.boostThreshold = (int) Math.round(value); break;
+            case 3: Outtake.kP = value; break;
+            case 4: Outtake.kS = value; break;
+            case 5: Outtake.kV = value; break;
+            case 6: Outtake.kI = value; break;
             default: Outtake.kD = value; break;
         }
     }
 
     private String format(int i, double value) {
-        if (i < 2)
+        if (i < INT_COUNT)
             return String.format(Locale.US, "%.0f", value);
         return String.format(Locale.US, "%.6f", value);
     }
