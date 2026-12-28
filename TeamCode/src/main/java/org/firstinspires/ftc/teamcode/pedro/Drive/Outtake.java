@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -12,6 +13,7 @@ import com.qualcomm.robotcore.util.Range;
 public class Outtake {
 
     public DcMotorEx outtake;
+    private final VoltageSensor battery;
 
     public static int target = 1682;
     public static int feedVelocity = 1650;
@@ -37,7 +39,11 @@ public class Outtake {
     private double integral = 0;
     private double lastError = 0;
 
+    // Doar pentru telemetrie: controllerul nu foloseste tensiunea
+    private double voltage = 0;
+
     private final ElapsedTime loopTimer = new ElapsedTime();
+    private final ElapsedTime voltageTimer = new ElapsedTime();
 
     public Outtake(HardwareMap hardwareMap) {
 
@@ -45,6 +51,9 @@ public class Outtake {
 
         outtake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         outtake.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        battery = hardwareMap.voltageSensor.iterator().next();
+        voltage = battery.getVoltage();
     }
 
     public void runOuttake(GlobalVars.outtake c) {
@@ -76,6 +85,12 @@ public class Outtake {
         loopTimer.reset();
 
         velocity = outtake.getVelocity();
+
+        // Citim bateria doar de doua ori pe secunda, ca sa nu incetinim loop-ul
+        if (voltageTimer.seconds() > 0.5) {
+            voltage = battery.getVoltage();
+            voltageTimer.reset();
+        }
 
         if (targetVelocity == 0) {
 
@@ -147,6 +162,7 @@ public class Outtake {
     public double getVelocity() {return velocity;}
     public double getTargetVelocity() {return targetVelocity;}
     public double getPower() {return power; }
+    public double getVoltage() {return voltage;}
     public boolean isBoosting() { return boosting; }
     public boolean isAtVelocity() {return velocity >= feedVelocity;}
     
