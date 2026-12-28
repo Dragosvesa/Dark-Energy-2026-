@@ -144,7 +144,6 @@ public class OuttakeTuner extends OpMode {
         panels.addData("target", outtake.getTargetVelocity());
         panels.addData("diferenta", outtake.getTargetVelocity() - outtake.getVelocity());
         panels.addData("power", outtake.getPower());
-        panels.addData("battery", outtake.getVoltage());
         panels.addData("boost", outtake.isBoosting() ? "DA" : "nu");
         panels.addData("vel minima la ultima tragere", minVelocity);
         panels.addData("timp revenire (ms)", Math.round(recoveryTime * 1000));

@@ -49,7 +49,6 @@ public class Drive extends OpMode {
         panels.addData("vel", outtake.getVelocity());
         panels.addData("target", outtake.getTargetVelocity());
         panels.addData("power", outtake.getPower());
-        panels.addData("battery", outtake.getVoltage());
         panels.update(telemetry);
     }
 

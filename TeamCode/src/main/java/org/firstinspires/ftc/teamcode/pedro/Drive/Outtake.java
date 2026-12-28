@@ -42,7 +42,6 @@ public class Outtake {
     public Outtake(HardwareMap hardwareMap) {
 
         outtake = hardwareMap.get(DcMotorEx.class, "out");
-
         outtake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         outtake.setDirection(DcMotorSimple.Direction.REVERSE);
     }
@@ -52,7 +51,6 @@ public class Outtake {
             case SHOOT:
                 setTargetVelocity(target);
                 break;
-
             case STOP:
                 setTargetVelocity(0);
                 break;
@@ -113,15 +111,10 @@ public class Outtake {
         }
 
         // Feedforward
-        double feedforward =
-                kS * Math.signum(targetVelocity) +
-                kV * targetVelocity;
+        double feedforward = kS * Math.signum(targetVelocity) + kV * targetVelocity;
 
         // PID
-        double feedback =
-                kP * error +
-                kI * integral +
-                kD * derivative;
+        double feedback = kP * error + kI * integral + kD * derivative;
 
         // Combined controller
         power = feedforward + feedback;
