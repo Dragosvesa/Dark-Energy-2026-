@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.pedro.Drive;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -47,6 +48,10 @@ public class Drive extends OpMode {
         outtake.update();
 
         // Apar si in Panels (Telemetry + Graph) si pe Driver Station
+        Pose pozitie = follower.pose();
+        panels.addData("X (inch)", pozitie.x());
+        panels.addData("Y (inch)", pozitie.y());
+        panels.addData("Unghi (grade)", Math.toDegrees(pozitie.heading()));
         panels.addData("vel", outtake.velocity);
         panels.addData("target", outtake.getTargetVelocity());
         panels.addData("power", outtake.getPower());
