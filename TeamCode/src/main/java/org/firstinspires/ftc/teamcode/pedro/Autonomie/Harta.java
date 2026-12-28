@@ -1,11 +1,10 @@
-package org.firstinspires.ftc.teamcode.pedro.Drive;
+package org.firstinspires.ftc.teamcode.pedro.Autonomie;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.field.FieldManager;
 import com.bylazar.field.PanelsField;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.utils.Angle;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 // Arata robotul pe harta terenului din Panels: http://192.168.43.1:8001, la Field.
@@ -68,9 +67,4 @@ public class Harta {
         teren.line(p.x() + RAZA_ROBOT * Math.cos(p.heading()), p.y() + RAZA_ROBOT * Math.sin(p.heading()));
         teren.update();
     }
-
-    public double getX() { return follower.pose().x(); }
-    public double getY() { return follower.pose().y(); }
-    // Intre -180 si 180
-    public double getUnghi() { return Math.toDegrees(Angle.normalizeSigned(follower.pose().heading())); }
 }
