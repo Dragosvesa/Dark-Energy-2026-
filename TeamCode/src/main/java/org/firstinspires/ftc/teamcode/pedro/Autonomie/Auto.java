@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedro.Autonomie;
 
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.api.Paths.path;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
@@ -31,9 +32,14 @@ public class Auto extends OpMode {
 
     @Override
     public void init() {
+
+        intake = new Intake(hardwareMap);
+        outtake=new Outtake(hardwareMap);
+
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
         follower = Constants.create(hardwareMap);
         harta = new Harta(follower);
+
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         follower.setPose(new Pose(59, 9, Math.toRadians(-90)));
     }
@@ -54,19 +60,31 @@ public class Auto extends OpMode {
                 pas++;
                 break;
             case 1:
-                if(timer.milliseconds()>=300)
+                if(outtake.isAtVelocity())
                 {
-                    outtake.runOuttake(GlobalVars.outtake.STOP);
-                    Pose tinta = new Pose(12 , 114);
-                    follower.follow(line(follower.pose() , tinta).constant(tinta));
-                    timer.reset();
-                    pas++;
+                    intake.actTransfer(GlobalVars.transfer.START);
+                    intake.actIntake(GlobalVars.intake.COLLECT);
                 }
+                else
+                    intake.actTransfer(GlobalVars.transfer.STOP);
+                    if(timer.milliseconds()>=3000)
+                        pas++;
                 break;
-
+            case 2:
+                outtake.runOuttake(GlobalVars.outtake.STOP);
+                intake.actTransfer(GlobalVars.transfer.STOP);
+                intake.actIntake(GlobalVars.intake.STOP);
+                Pose tinta = new Pose(12 , 114, Math.toRadians(90));
+                Pose A = new Pose(24 , 36 , Math.toRadians(-90));
+                Pose B = new Pose(24 , 72 , Math.toRadians(90));
+                follower.follow(path(line(follower.pose(), A).constant(A),
+                        line(A , B).linear(A , B),
+                        line(B, tinta).constant(tinta)));
+                timer.reset();
+                pas++;
+                break;
         }
-
-        pinpoint.update();
+        outtake.update();
         follower.update();
         harta.arata();
     }

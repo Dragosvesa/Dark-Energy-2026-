@@ -5,5 +5,4 @@ public class GlobalVars {
     public enum transfer {START , REVERSE , STOP}
     public enum outtake {SHOOT , STOP}
     public enum servo{BLOCK, UNBLOCK}
-    public enum directions{FORWARD, BACKWARD, LEFT, RIGHT}
 }

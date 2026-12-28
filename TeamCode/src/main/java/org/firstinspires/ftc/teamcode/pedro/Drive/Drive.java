@@ -13,7 +13,6 @@ import org.firstinspires.ftc.teamcode.pedro.Systems.Outtake;
 @TeleOp(name = "Drive" , group = "TeleOp")
 public class Drive extends OpMode {
 
-
     public Follower follower;
     public Intake intake;
     public Outtake outtake;
@@ -48,7 +47,7 @@ public class Drive extends OpMode {
         outtake.update();
 
         // Apar si in Panels (Telemetry + Graph) si pe Driver Station
-        panels.addData("vel", outtake.getVelocity());
+        panels.addData("vel", outtake.velocity);
         panels.addData("target", outtake.getTargetVelocity());
         panels.addData("power", outtake.getPower());
         panels.update(telemetry);
@@ -71,11 +70,21 @@ public class Drive extends OpMode {
             {
                 outtake.runOuttake(GlobalVars.outtake.STOP);
                 intake.actTransfer(GlobalVars.transfer.STOP);
+                intake.actIntake(GlobalVars.intake.STOP);
             }
         }
 
         if(ToggleOut)
-            outtake.shoot(intake);
+        {
+            outtake.runOuttake(GlobalVars.outtake.SHOOT);
+            if(outtake.isAtVelocity())
+            {
+                intake.actTransfer(GlobalVars.transfer.START);
+                intake.actIntake(GlobalVars.intake.COLLECT);
+            }
+            else
+                intake.actTransfer(GlobalVars.transfer.STOP);
+        }
 
         lastB =gamepad1.b;
     }

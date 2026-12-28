@@ -26,14 +26,9 @@ public class Outtake {
     // Feedforward constants
     public static double kS = 0.05;
     public static double kV = 0.00036;
-
-    // Boost
-    public static int boostThreshold = 60;
-
-    private boolean boosting = false;
+    public double velocity;
 
     private double targetVelocity = 0;
-    private double velocity = 0;
     private double power = 0;
 
     private double integral = 0;
@@ -65,52 +60,33 @@ public class Outtake {
             integral = 0;
             lastError = newTarget - velocity;
         }
-
         targetVelocity = newTarget;
     }
 
-    // Trebuie apelat o data in fiecare loop()
     public void update() {
 
         double dt = loopTimer.seconds();
         loopTimer.reset();
-
         velocity = outtake.getVelocity();
+
 
         if (targetVelocity == 0) {
 
             integral = 0;
             lastError = 0;
             power = 0;
-            boosting = false;
 
             outtake.setPower(0);
             return;
         }
 
         double error = targetVelocity - velocity;
-
-        double derivative = dt > 0
-                ? (error - lastError) / dt
-                : 0;
-
+        double derivative = dt > 0 ? (error - lastError) / dt : 0;
         lastError = error;
+        integral += error * dt; // Integral
 
-        // Boost daca viteza scade prea mult
-        boosting = boostThreshold > 0 && error > boostThreshold;
-
-        if (boosting) {
-            power = 1;
-            outtake.setPower(power);
-            return;
-        }
-
-        // Integral
-        integral += error * dt;
-
-        if (kI > 0) {
+        if (kI > 0)
             integral = Range.clip(integral, -0.2 / kI, 0.2 / kI);
-        }
 
         // Feedforward
         double feedforward = kS * Math.signum(targetVelocity) + kV * targetVelocity;
@@ -127,22 +103,8 @@ public class Outtake {
         outtake.setPower(power);
     }
 
-    public void shoot(Intake intake) {
-
-        setTargetVelocity(target);
-
-        if (isAtVelocity()) {
-            intake.actTransfer(GlobalVars.transfer.START);
-            intake.actIntake(GlobalVars.intake.COLLECT);
-        } else {
-            intake.actTransfer(GlobalVars.transfer.STOP);
-        }
-    }
-
-    public double getVelocity() {return velocity;}
     public double getTargetVelocity() {return targetVelocity;}
     public double getPower() {return power; }
-    public boolean isBoosting() { return boosting; }
     public boolean isAtVelocity() {return velocity >= feedVelocity;}
     
 }

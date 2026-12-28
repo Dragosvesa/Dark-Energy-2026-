@@ -48,9 +48,9 @@ public class OuttakeTuner extends OpMode {
     private boolean dropped = false;
     private double recoveryTime = 0;
 
-    private static final String[] NAMES = {"target", "feedVelocity", "boostThreshold", "kP", "kS", "kV", "kI", "kD"};
-    private static final int INT_COUNT = 3; // primele 3 sunt numere intregi
-    private final double[] steps = {20, 20, 10, 0.0005, 0.01, 0.00001, 0.0001, 0.0001};
+    private static final String[] NAMES = {"target", "feedVelocity", "kP", "kS", "kV", "kI", "kD"};
+    private static final int INT_COUNT = 2; // primele 2 sunt numere intregi
+    private final double[] steps = {20, 20, 0.0005, 0.01, 0.00001, 0.0001, 0.0001};
     private int selected = 0;
 
     @Override
@@ -94,7 +94,7 @@ public class OuttakeTuner extends OpMode {
 
         boolean shooting = running && current.a;
 
-        // Triggerele inainte de shoot(), ca shoot() sa poata porni intake-ul odata cu transferul
+        // Triggerele inainte de tragere, ca tragerea sa poata porni intake-ul odata cu transferul
         if (current.right_trigger > 0)
             intake.actIntake(GlobalVars.intake.COLLECT);
         else if (current.left_trigger > 0)
@@ -102,13 +102,16 @@ public class OuttakeTuner extends OpMode {
         else
             intake.actIntake(GlobalVars.intake.STOP);
 
-        if (shooting)
+        outtake.runOuttake(running ? GlobalVars.outtake.SHOOT : GlobalVars.outtake.STOP);
+
+        // Transferul + intake-ul merg doar cand outtake-ul e la viteza
+        if (shooting && outtake.isAtVelocity())
         {
-            outtake.shoot(intake); // transferul + intake-ul merg doar cand outtake-ul e la viteza
+            intake.actTransfer(GlobalVars.transfer.START);
+            intake.actIntake(GlobalVars.intake.COLLECT);
         }
         else
         {
-            outtake.setTargetVelocity(running ? Outtake.target : 0);
             intake.actTransfer(GlobalVars.transfer.STOP);
         }
 
@@ -118,8 +121,8 @@ public class OuttakeTuner extends OpMode {
         if (shooting)
         {
             if (!previous.a)
-                minVelocity = outtake.getVelocity();
-            minVelocity = Math.min(minVelocity, outtake.getVelocity());
+                minVelocity = outtake.velocity;
+            minVelocity = Math.min(minVelocity, outtake.velocity);
         }
 
         // Cat dureaza pana isi revine roata dupa o minge (cu cat mai mic, cu atat mai bine)
@@ -128,7 +131,7 @@ public class OuttakeTuner extends OpMode {
             wasReady = false;
             dropped = false;
         }
-        else if (outtake.getVelocity() >= Outtake.feedVelocity)
+        else if (outtake.velocity >= Outtake.feedVelocity)
         {
             if (dropped)
                 recoveryTime = dropTimer.seconds();
@@ -143,11 +146,10 @@ public class OuttakeTuner extends OpMode {
 
         // Apar si in Panels (Telemetry + Graph) si pe Driver Station
         panels.addData("outtake", running ? "PORNIT" : "oprit");
-        panels.addData("vel", outtake.getVelocity());
+        panels.addData("vel", outtake.velocity);
         panels.addData("target", outtake.getTargetVelocity());
-        panels.addData("diferenta", outtake.getTargetVelocity() - outtake.getVelocity());
+        panels.addData("diferenta", outtake.getTargetVelocity() - outtake.velocity);
         panels.addData("power", outtake.getPower());
-        panels.addData("boost", outtake.isBoosting() ? "DA" : "nu");
         panels.addData("vel minima la ultima tragere", minVelocity);
         panels.addData("timp revenire (ms)", Math.round(recoveryTime * 1000));
         panels.addLine("");
@@ -165,11 +167,10 @@ public class OuttakeTuner extends OpMode {
         switch (i) {
             case 0: return Outtake.target;
             case 1: return Outtake.feedVelocity;
-            case 2: return Outtake.boostThreshold;
-            case 3: return Outtake.kP;
-            case 4: return Outtake.kS;
-            case 5: return Outtake.kV;
-            case 6: return Outtake.kI;
+            case 2: return Outtake.kP;
+            case 3: return Outtake.kS;
+            case 4: return Outtake.kV;
+            case 5: return Outtake.kI;
             default: return Outtake.kD;
         }
     }
@@ -179,11 +180,10 @@ public class OuttakeTuner extends OpMode {
         switch (i) {
             case 0: Outtake.target = (int) Math.round(value); break;
             case 1: Outtake.feedVelocity = (int) Math.round(value); break;
-            case 2: Outtake.boostThreshold = (int) Math.round(value); break;
-            case 3: Outtake.kP = value; break;
-            case 4: Outtake.kS = value; break;
-            case 5: Outtake.kV = value; break;
-            case 6: Outtake.kI = value; break;
+            case 2: Outtake.kP = value; break;
+            case 3: Outtake.kS = value; break;
+            case 4: Outtake.kV = value; break;
+            case 5: Outtake.kI = value; break;
             default: Outtake.kD = value; break;
         }
     }
