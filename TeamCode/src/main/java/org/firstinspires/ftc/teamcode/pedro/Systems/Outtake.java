@@ -59,7 +59,6 @@ public class Outtake {
         loopTimer.reset();
         velocity = outtake.getVelocity();
 
-
         if (targetVelocity == 0) {
 
             integral = 0;
@@ -73,7 +72,9 @@ public class Outtake {
         double error = targetVelocity - velocity;
         double derivative = dt > 0 ? (error - lastError) / dt : 0;
         lastError = error;
-        integral += error * dt; // Integral
+        // Integrala aduna doar aproape de tinta, ca sa nu se umfle la pornire
+        if (Math.abs(error) < 60)
+            integral += error * dt;
 
         if (kI > 0)
             integral = Range.clip(integral, -0.2 / kI, 0.2 / kI);
