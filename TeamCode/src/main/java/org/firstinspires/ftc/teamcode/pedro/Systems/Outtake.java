@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.pedro.Systems;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -46,21 +45,12 @@ public class Outtake {
     public void runOuttake(GlobalVars.outtake c) {
         switch (c) {
             case SHOOT:
-                setTargetVelocity(target);
+                targetVelocity = target;
                 break;
             case STOP:
-                setTargetVelocity(0);
+                targetVelocity = 0;
                 break;
         }
-    }
-
-    public void setTargetVelocity(double newTarget) {
-
-        if (newTarget != targetVelocity) {
-            integral = 0;
-            lastError = newTarget - velocity;
-        }
-        targetVelocity = newTarget;
     }
 
     public void update() {
@@ -73,7 +63,7 @@ public class Outtake {
         if (targetVelocity == 0) {
 
             integral = 0;
-            lastError = 0;
+            lastError = target - velocity; // eroarea de la pornire, ca D sa nu dea un salt
             power = 0;
 
             outtake.setPower(0);

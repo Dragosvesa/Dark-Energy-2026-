@@ -1,19 +1,16 @@
 package org.firstinspires.ftc.teamcode.pedro.Drive;
-
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Systems.Intake;
 import org.firstinspires.ftc.teamcode.pedro.Systems.Outtake;
 
 @TeleOp(name = "Drive" , group = "TeleOp")
 public class Drive extends OpMode {
-
     public Follower follower;
     public Intake intake;
     public Outtake outtake;
